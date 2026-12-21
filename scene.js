@@ -39,6 +39,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 /* ==========================================================================
    1. Project Catalog (Lazy-loaded cover images — zero bloat in JS bundle)
@@ -413,7 +414,7 @@ function renderCurvedCards(tabKey) {
   }
 
   if (runway) {
-    runway.style.minBlockSize = `${Math.max(240, list.length * 46)}vh`;
+    runway.style.minBlockSize = `${Math.max(240, list.length * 46)}svh`;
     orbitTrigger = ScrollTrigger.create({
       trigger: runway,
       start: 'top top',
@@ -434,46 +435,77 @@ function updateOrbitCards(px, py, dt) {
   const count = cards.length;
   if (!count) return;
 
-  const smooth = dt >= 1 ? 1 : 1 - Math.exp(-dt * 7.5);
+  const isMob = window.innerWidth <= 768;
+  const smooth = dt >= 1 ? 1 : 1 - Math.exp(-dt * (isMob ? 12.0 : 7.5));
   orbitState.currentProgress = MathUtils.lerp(
     orbitState.currentProgress,
     orbitState.targetProgress,
     smooth
   );
 
-  const isMob = window.innerWidth <= 768;
-  const rx = isMob ? window.innerWidth * 0.14 : Math.min(window.innerWidth * 0.36, 480);
-  const rz = isMob ? 280 : 360;
-  const yStep = isMob ? 228 : 152;
+  const isRtl = document.documentElement.dir === 'rtl';
+  const rx = isMob ? Math.max(window.innerWidth * 0.98, 360) : Math.min(window.innerWidth * 0.36, 480);
+  const rz = isMob ? 150 : 360;
+  const yStep = 152;
 
   let bestIdx = 0;
   let bestFocus = -1;
 
   for (let i = 0; i < count; i++) {
     const delta = i - orbitState.currentProgress;
-    const angle = delta * 0.94;
-    const sinA = Math.sin(angle);
-    const cosA = Math.cos(angle);
-    const focus = Math.exp(-delta * delta * 1.35);
+    let focus;
+    let x;
+    let y;
+    let z;
+    let rotY;
+    let rotX;
+    let rotZ;
+    let scale;
+    let opacity;
 
-    const x = sinA * rx + (isMob ? 0 : px * 26 * focus);
-    const y = -delta * yStep - (isMob ? 8 : 12) * focus + (isMob ? 0 : py * 14 * focus);
-    const z = (cosA - 1) * rz - Math.abs(delta) * (isMob ? 70 : 115) + focus * (isMob ? 24 : 42);
+    if (isMob) {
+      const absD = Math.abs(delta);
+      const dir = isRtl ? -1 : 1;
+      focus = Math.max(0, 1 - absD * 1.9);
+      x = delta * dir * rx;
+      y = absD * 14;
+      z = -absD * rz;
+      rotY = Math.max(-18, Math.min(18, -delta * dir * 20));
+      rotX = 0;
+      rotZ = 0;
+      scale = 0.88 + focus * 0.12;
+      if (absD <= 0.24) {
+        opacity = 1;
+      } else if (absD < 0.70) {
+        const t = (absD - 0.24) / 0.46;
+        opacity = Math.pow(1 - t, 1.6);
+      } else {
+        opacity = 0;
+      }
+    } else {
+      const angle = delta * 0.94;
+      const sinA = Math.sin(angle);
+      const cosA = Math.cos(angle);
+      focus = Math.exp(-delta * delta * 1.35);
 
-    const rotY = isMob ? -sinA * 34 : -sinA * 50 + px * 11 * focus;
-    const rotX = isMob ? delta * 8 : delta * 10 - py * 7 * focus;
-    const rotZ = isMob ? -sinA * 5.0 : -sinA * 7.5;
-    const scale = isMob
-      ? 0.62 + Math.pow(focus, 1.35) * 0.36
-      : 0.50 + Math.pow(focus, 1.25) * 0.54;
-    const opacity =
-      Math.abs(delta) > (isMob ? 1.45 : 2.35)
-        ? 0
-        : Math.min(1, (isMob ? 0.06 : 0.22) + Math.pow(focus, isMob ? 1.85 : 1.15) * (isMob ? 0.94 : 0.78));
+      x = sinA * rx + px * 26 * focus;
+      y = -delta * yStep - 12 * focus + py * 14 * focus;
+      z = (cosA - 1) * rz - Math.abs(delta) * 115 + focus * 42;
+
+      rotY = -sinA * 50 + px * 11 * focus;
+      rotX = delta * 10 - py * 7 * focus;
+      rotZ = -sinA * 7.5;
+      scale = 0.50 + Math.pow(focus, 1.25) * 0.54;
+      opacity =
+        Math.abs(delta) > 2.35
+          ? 0
+          : Math.min(1, 0.22 + Math.pow(focus, 1.15) * 0.78);
+    }
 
     const card = cards[i];
     card.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) rotateX(${rotX.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
     card.style.opacity = opacity.toFixed(3);
+    card.style.visibility = opacity < 0.01 ? 'hidden' : 'visible';
     card.style.pointerEvents = opacity < 0.08 ? 'none' : 'auto';
     card.style.zIndex = String(Math.round(focus * 100));
     card.style.setProperty('--focus', focus.toFixed(3));
@@ -2785,12 +2817,19 @@ function bootWebGL() {
   window.addEventListener('touchmove', onPointer, { passive: true });
   window.addEventListener('pointerleave', () => { state.pointerActive = 0; }, { passive: true });
 
+  let lastResizeW = window.innerWidth;
+  let lastResizeH = window.innerHeight;
   window.addEventListener(
     'resize',
     () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
       const nextMob = w <= 768;
+      if (nextMob && w === lastResizeW && Math.abs(h - lastResizeH) < 160) {
+        return;
+      }
+      lastResizeW = w;
+      lastResizeH = h;
       const nextDpr = Math.min(window.devicePixelRatio || 1, nextMob ? 1.5 : 2.0);
       renderer.setPixelRatio(nextDpr);
       renderer.setSize(w, h, false);

@@ -148,7 +148,7 @@ html {
 }
 
 body {
-  min-block-size: 100dvh;
+  min-block-size: 100svh;
   background-color: var(--bg);
   color: var(--text);
   overflow-x: clip;
@@ -421,13 +421,13 @@ main,
 
 /* Step 3: Hero Section — copy framed cleanly in upper dark void ABOVE the crystal ribbon core */
 .hero {
-  min-block-size: calc(100dvh - 76px);
+  min-block-size: calc(100svh - 76px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding-block-start: clamp(24px, 4.5vh, 50px);
-  padding-block-end: clamp(28px, 4.5vh, 48px);
+  padding-block-start: clamp(24px, 4.5svh, 50px);
+  padding-block-end: clamp(28px, 4.5svh, 48px);
 }
 
 .hero-inner {
@@ -946,7 +946,7 @@ dialog.modal {
   background: var(--surface-strong);
   color: var(--text);
   inline-size: min(calc(100% - 24px), 780px);
-  max-block-size: min(90dvh, 860px);
+  max-block-size: min(90svh, 860px);
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -1376,14 +1376,14 @@ body.orbit-hovering {
 
 .orbit-runway {
   position: relative;
-  min-block-size: 300vh;
+  min-block-size: 300svh;
   scroll-margin-block-start: 0;
 }
 
 .orbit-stage {
   position: sticky;
   inset-block-start: 0;
-  block-size: 100dvh;
+  block-size: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1553,7 +1553,7 @@ body.orbit-hovering {
 
 @media (max-width: 768px) {
   .orbit-runway {
-    min-block-size: 240vh;
+    min-block-size: 240svh;
   }
 
   .orbit-stage {
@@ -1744,12 +1744,6 @@ html[data-lang="en"] .brand-name {
     padding-inline: 12px;
     font-size: 0.8rem;
   }
-
-  .orbit-tab {
-    font-size: 0.82rem;
-    padding-block: 6px;
-    padding-inline: 12px;
-  }
 }
 
 
@@ -1798,8 +1792,8 @@ html[data-lang="en"] .brand-name {
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  padding-block-start: clamp(54vh, 62vh, 66vh);
-  padding-block-end: clamp(18px, 3vh, 32px);
+  padding-block-start: clamp(54svh, 62svh, 66svh);
+  padding-block-end: clamp(18px, 3svh, 32px);
   gap: 10px;
 }
 
@@ -1830,7 +1824,7 @@ html[data-lang="en"] .brand-name {
 
 .orbit-showcase-runway {
   position: relative;
-  min-block-size: 320vh;
+  min-block-size: 320svh;
 }
 
 .orbit-showcase-sticky {
@@ -2080,7 +2074,7 @@ html[data-lang="en"] .brand-name {
 /* Stage 3.5: H2 Crystal Prism Transition Caption */
 .prism-transition-runway {
   position: relative;
-  min-block-size: 165vh;
+  min-block-size: 165svh;
 }
 
 .prism-stage-sticky {
@@ -2092,7 +2086,7 @@ html[data-lang="en"] .brand-name {
   justify-content: flex-end;
   align-items: center;
   padding-block-start: 84px;
-  padding-block-end: clamp(24px, 5vh, 48px);
+  padding-block-end: clamp(24px, 5svh, 48px);
   pointer-events: none;
   overflow: clip;
 }
@@ -2385,7 +2379,7 @@ html[data-lang="en"] .brand-name {
 
 @media (max-width: 768px) {
   .prism-transition-runway {
-    min-block-size: 145vh;
+    min-block-size: 145svh;
   }
 
   .prism-stage-sticky {
@@ -2398,39 +2392,53 @@ html[data-lang="en"] .brand-name {
 
   .hero.hero-minimal {
     min-block-size: calc(100svh - 76px);
-    padding-block-start: 56vh;
+    padding-block-start: 56svh;
     padding-block-end: 22px;
   }
 
   .orbit-showcase-runway {
-    min-block-size: 270vh;
+    min-block-size: 270svh;
   }
 
   .orbit-showcase-sticky {
-    padding-block-start: 88px;
-    padding-block-end: 14px;
+    padding-block-start: 78px;
+    padding-block-end: 12px;
+    gap: 6px;
   }
 
   .orbit-top-bar {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+    align-items: center;
+    gap: 6px;
   }
 
   .orbit-tabs {
-    flex-wrap: wrap;
-    justify-content: center;
+    margin-block-start: 0;
+    flex-wrap: nowrap;
+    justify-content: safe center;
     max-inline-size: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .orbit-tabs::-webkit-scrollbar {
+    display: none;
   }
 
   .orbit-tab {
-    font-size: 0.82rem;
-    padding-inline: 12px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 0.78rem;
+    padding-block: 6px;
+    padding-inline: 11px;
   }
 
   .orbit-cards-stage {
     perspective: 980px;
-    min-block-size: 310px;
+    min-block-size: 0;
+    flex: 1;
   }
 
   .orbit-glass-card {
@@ -2491,5 +2499,99 @@ html[data-lang="en"] .brand-name {
     justify-content: center;
     text-align: center;
     padding: 16px 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .orbit-showcase-sticky {
+    padding-block-start: 70px;
+    padding-block-end: 10px;
+    gap: 6px;
+  }
+
+  .orbit-top-bar {
+    gap: 5px;
+    align-items: center;
+  }
+
+  .orbit-top-bar .section-title {
+    font-size: 1.24rem;
+    line-height: 1.18;
+    margin-block-end: 0;
+  }
+
+  .orbit-tabs {
+    margin-block-start: 0;
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    padding: 3px;
+    gap: 2px;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .orbit-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .orbit-tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    padding-block: 5px;
+    padding-inline: 9px;
+    line-height: 1.35;
+  }
+
+  .orbit-cards-stage {
+    min-block-size: 0;
+    flex: 1;
+    padding-block: 4px;
+  }
+
+  .orbit-glass-card {
+    width: min(88vw, 326px);
+  }
+
+  .orbit-card-media {
+    aspect-ratio: 16 / 9;
+  }
+
+  .orbit-card-body {
+    padding: 10px 14px 8px;
+    gap: 4px;
+  }
+
+  .orbit-card-num {
+    font-size: 0.74rem;
+  }
+
+  .orbit-card-title {
+    font-size: 1.08rem;
+    line-height: 1.24;
+  }
+
+  .orbit-card-desc {
+    font-size: 0.84rem;
+    line-height: 1.56;
+    -webkit-line-clamp: 2;
+  }
+
+  .orbit-card-actions {
+    padding: 8px 14px 11px;
+    gap: 6px;
+  }
+
+  .orbit-card-actions .btn-sm {
+    min-block-size: 34px;
+    padding-block: 5px;
+    padding-inline: 12px;
+    font-size: 0.8rem;
+  }
+
+  .orbit-nav-pill {
+    padding: 5px 10px;
+    font-size: 0.76rem;
   }
 }
